@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Um Mimo Personalizados</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #556b48;
+    --verde-escuro: #3e5035;
+    --verde-claro: #7a9468;
+    --creme: #f2e8dc;
+    --creme-escuro: #e8d9c8;
+    --rosa: #d4a59a;
+    --rosa-claro: #e8c5bc;
+    --cinza: #4a4a4a;
+    --branco: #ffffff;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--creme);
+    color: var(--cinza);
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR CUSTOMIZADO ── */
+  body { cursor: none; }
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--verde);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--rosa);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.35s ease, width 0.3s, height 0.3s, border-color 0.2s;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s, padding 0.4s, box-shadow 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(242,232,220,0.95);
+    backdrop-filter: blur(12px);
+    padding: 16px 60px;
+    box-shadow: 0 2px 30px rgba(85,107,72,0.08);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--verde);
+    text-decoration: none;
+    letter-spacing: 1px;
+  }
+  .nav-logo span {
+    font-size: 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    letter-spacing: 4px;
+    display: block;
+    color: var(--rosa);
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--cinza);
+    text-decoration: none;
+    font-weight: 400;
+    position: relative;
+    padding-bottom: 4px;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--rosa);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--verde); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    background: var(--verde);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 80px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* M decorativo gigante */
+  .hero-left::before {
+    content: 'M';
+    font-family: 'Playfair Display', serif;
+    font-size: 600px;
+    color: rgba(255,255,255,0.04);
+    position: absolute;
+    bottom: -120px;
+    right: -80px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-tag {
+    font-size: 9px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--rosa-claro);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(56px, 7vw, 96px);
+    color: var(--branco);
+    line-height: 1;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  .hero-title-small {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-desc {
+    font-size: 13px;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.75);
+    max-width: 360px;
+    font-weight: 300;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--branco);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 8px;
+    transition: border-color 0.3s, gap 0.3s;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+  }
+  .hero-cta:hover { border-color: var(--rosa-claro); gap: 24px; }
+  .hero-cta svg { transition: transform 0.3s; }
+  .hero-cta:hover svg { transform: translateX(4px); }
+
+  .hero-right {
+    background: var(--creme-escuro);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Padrão M no lado direito */
+  .hero-pattern {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    opacity: 0.18;
+  }
+  .hero-pattern span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    color: var(--verde);
+  }
+  .hero-pattern span:nth-child(odd) { transform: translateY(20px); }
+
+  .hero-badge {
+    position: relative;
+    z-index: 2;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: var(--verde);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 40px 80px rgba(85,107,72,0.25);
+    opacity: 0;
+    animation: scaleIn 0.8s ease 0.6s forwards;
+  }
+  .hero-badge-um {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 4px;
+  }
+  .hero-badge-mimo {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    color: var(--branco);
+    line-height: 1;
+  }
+  .hero-badge-sub {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 7px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-top: 6px;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 8px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--cinza);
+    opacity: 0.5;
+    z-index: 10;
+  }
+  .hero-scroll-line {
+    width: 1px;
+    height: 40px;
+    background: var(--rosa);
+    animation: scrollLine 1.5s ease infinite;
+  }
+
+  /* ── SOBRE ── */
+  .sobre {
+    padding: 140px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .sobre-numero {
+    font-family: 'Playfair Display', serif;
+    font-size: 180px;
+    color: var(--creme-escuro);
+    line-height: 1;
+    position: absolute;
+    top: -40px;
+    left: -20px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sobre-content { position: relative; }
+
+  .section-tag {
+    font-size: 9px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--rosa);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    color: var(--cinza);
+    line-height: 1.15;
+    margin-bottom: 28px;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--verde);
+  }
+
+  .section-text {
+    font-size: 13px;
+    line-height: 2;
+    color: #777;
+    font-weight: 300;
+    margin-bottom: 20px;
+  }
+
+  .sobre-visual {
+    position: relative;
+  }
+
+  .sobre-card {
+    background: var(--verde);
+    padding: 60px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sobre-card::after {
+    content: 'M';
+    font-family: 'Playfair Display', serif;
+    font-size: 240px;
+    color: rgba(255,255,255,0.06);
+    position: absolute;
+    bottom: -40px;
+    right: -20px;
+    line-height: 1;
+  }
+
+  .sobre-card-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-style: italic;
+    color: var(--branco);
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 32px;
+  }
+
+  .sobre-card-autor {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--rosa-claro);
+    position: relative;
+    z-index: 1;
+  }
+
+  .sobre-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--creme-escuro);
+    margin-top: 1px;
+  }
+
+  .sobre-stat {
+    background: var(--creme);
+    padding: 32px;
+    text-align: center;
+  }
+
+  .sobre-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    color: var(--verde);
+    display: block;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .sobre-stat-lbl {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #999;
+  }
+
+  /* ── PRODUTOS ── */
+  .produtos {
+    background: var(--verde);
+    padding: 120px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .produtos::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(212,165,154,0.1) 0%, transparent 60%);
+  }
+
+  .produtos-header {
+    max-width: 1300px;
+    margin: 0 auto 70px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .produtos-header .section-tag { color: var(--rosa-claro); }
+  .produtos-header .section-title { color: var(--branco); margin-bottom: 0; }
+
+  .produtos-ver-mais {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 4px;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+    margin-bottom: 6px;
+  }
+  .produtos-ver-mais:hover { color: var(--rosa-claro); border-color: var(--rosa-claro); }
+
+  .produtos-grid {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .produto-card {
+    background: var(--creme);
+    position: relative;
+    overflow: hidden;
+    group: true;
+    transition: transform 0.4s ease;
+  }
+
+  .produto-card:hover { transform: translateY(-6px); }
+  .produto-card:hover .produto-overlay { opacity: 1; }
+  .produto-card:hover .produto-img-bg { transform: scale(1.05); }
+
+  .produto-img {
+    height: 320px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .produto-img-bg {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    color: rgba(255,255,255,0.15);
+  }
+
+  .produto-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(85,107,72,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .produto-overlay-btn {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--branco);
+    border: 1px solid rgba(255,255,255,0.5);
+    padding: 14px 28px;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .produto-overlay-btn:hover {
+    background: var(--rosa);
+    border-color: var(--rosa);
+  }
+
+  .produto-info {
+    padding: 28px 32px;
+    background: var(--branco);
+  }
+
+  .produto-categoria {
+    font-size: 8px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--rosa);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .produto-nome {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--cinza);
+    margin-bottom: 8px;
+  }
+
+  .produto-desc {
+    font-size: 11px;
+    color: #999;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* Cores de fundo dos produtos */
+  .prod-1 { background: var(--verde); }
+  .prod-2 { background: var(--rosa); }
+  .prod-3 { background: #8fa882; }
+  .prod-4 { background: var(--creme-escuro); }
+  .prod-5 { background: #c49a8f; }
+  .prod-6 { background: #6b8560; }
+
+  /* ── DIFERENCIAIS ── */
+  .diferenciais {
+    padding: 120px 60px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .diferenciais-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+
+  .diferenciais-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--creme-escuro);
+  }
+
+  .diferencial {
+    background: var(--creme);
+    padding: 56px 48px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .diferencial:hover { background: var(--verde); }
+  .diferencial:hover .dif-titulo { color: var(--branco); }
+  .diferencial:hover .dif-texto { color: rgba(255,255,255,0.7); }
+  .diferencial:hover .dif-num { color: rgba(255,255,255,0.08); }
+  .diferencial:hover .dif-icon { color: var(--rosa-claro); }
+
+  .dif-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    color: var(--creme-escuro);
+    position: absolute;
+    top: 20px;
+    right: 32px;
+    line-height: 1;
+    transition: color 0.3s;
+    user-select: none;
+  }
+
+  .dif-icon {
+    font-size: 28px;
+    color: var(--rosa);
+    margin-bottom: 24px;
+    display: block;
+    transition: color 0.3s;
+  }
+
+  .dif-titulo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--cinza);
+    margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+
+  .dif-texto {
+    font-size: 12px;
+    line-height: 1.9;
+    color: #999;
+    font-weight: 300;
+    transition: color 0.3s;
+  }
+
+  /* ── CONTATO / WHATSAPP ── */
+  .contato {
+    background: var(--creme-escuro);
+    padding: 120px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contato::before {
+    content: 'MIMO';
+    font-family: 'Playfair Display', serif;
+    font-size: 280px;
+    color: rgba(85,107,72,0.05);
+    position: absolute;
+    bottom: -40px;
+    right: -20px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -10px;
+  }
+
+  .contato-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .contato-inner .section-title { font-size: clamp(36px, 5vw, 64px); }
+
+  .contato-text {
+    font-size: 14px;
+    line-height: 2;
+    color: #888;
+    font-weight: 300;
+    margin-bottom: 56px;
+  }
+
+  .whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--verde);
+    color: var(--branco);
+    text-decoration: none;
+    padding: 20px 48px;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    transition: background 0.3s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .whatsapp-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--verde-escuro);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .whatsapp-btn:hover::before { transform: translateX(0); }
+  .whatsapp-btn span, .whatsapp-btn svg { position: relative; z-index: 1; }
+
+  .contato-info {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    margin-top: 60px;
+    padding-top: 48px;
+    border-top: 1px solid rgba(85,107,72,0.12);
+  }
+
+  .contato-item {
+    text-align: center;
+  }
+
+  .contato-item-label {
+    font-size: 8px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--rosa);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .contato-item-valor {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--cinza);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--verde-escuro);
+    padding: 48px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--branco);
+  }
+
+  .footer-logo span {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .footer-copy {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+
+  .footer-paleta {
+    display: flex;
+    gap: 8px;
+  }
+
+  .footer-cor {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+  }
+
+  /* ── ANIMAÇÕES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ── REVEAL ON SCROLL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ── RESPONSIVO ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 120px 40px 80px; }
+    nav { padding: 20px 30px; }
+    nav.scrolled { padding: 14px 30px; }
+    .nav-links { display: none; }
+    .sobre { grid-template-columns: 1fr; gap: 60px; padding: 80px 30px; }
+    .produtos { padding: 80px 30px; }
+    .produtos-grid { grid-template-columns: 1fr; }
+    .produtos-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .diferenciais { padding: 80px 30px; }
+    .diferenciais-grid { grid-template-columns: 1fr; }
+    .contato { padding: 80px 30px; }
+    .contato-info { flex-direction: column; gap: 32px; }
+    footer { flex-direction: column; gap: 24px; text-align: center; padding: 40px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    MIMO
+    <span>Um Mimo Personalizados</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-left">
+    <p class="hero-tag">Presentes que falam pelo coração</p>
+    <h1 class="hero-title">Um<br>Mimo</h1>
+    <p class="hero-title-small">Personalizados</p>
+    <p class="hero-desc">
+      Transformamos momentos especiais em lembranças únicas. 
+      Cada peça criada com carinho, personalizada para contar 
+      a sua história.
+    </p>
+    <a href="#produtos" class="hero-cta">
+      Ver produtos
+      <svg width="20" height="8" viewBox="0 0 20 8" fill="none">
+        <path d="M0 4H18M15 1L18 4L15 7" stroke="white" stroke-width="1"/>
+      </svg>
+    </a>
+  </div>
+  <div class="hero-right">
+    <div class="hero-pattern" id="heroPattern"></div>
+    <div class="hero-badge">
+      <span class="hero-badge-um">um</span>
+      <span class="hero-badge-mimo">MIMO</span>
+      <span class="hero-badge-sub">personalizados</span>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class="sobre" id="sobre">
+  <div class="sobre-content reveal">
+    <span class="section-tag">Nossa história</span>
+    <h2 class="section-title">Feito com <em>amor</em>,<br>entregue com alma</h2>
+    <p class="section-text">
+      A Um Mimo nasceu do desejo de tornar cada presente algo verdadeiramente especial. 
+      Acreditamos que um mimo personalizado tem o poder de tocar o coração de quem recebe.
+    </p>
+    <p class="section-text">
+      Cada peça é pensada com cuidado, criada com dedicação e entregue com a certeza 
+      de que vai gerar um sorriso genuíno.
+    </p>
+  </div>
+  <div class="sobre-visual reveal reveal-delay-2">
+    <div class="sobre-card">
+      <p class="sobre-card-quote">
+        "Um presente personalizado não é apenas um objeto — é uma memória que alguém guardará para sempre."
+      </p>
+      <span class="sobre-card-autor">— Um Mimo Personalizados</span>
+    </div>
+    <div class="sobre-stats">
+      <div class="sobre-stat">
+        <span class="sobre-stat-num">500+</span>
+        <span class="sobre-stat-lbl">Clientes felizes</span>
+      </div>
+      <div class="sobre-stat">
+        <span class="sobre-stat-num">100%</span>
+        <span class="sobre-stat-lbl">Personalizado</span>
+      </div>
+      <div class="sobre-stat">
+        <span class="sobre-stat-num">❤</span>
+        <span class="sobre-stat-lbl">Com carinho</span>
+      </div>
+      <div class="sobre-stat">
+        <span class="sobre-stat-num">✦</span>
+        <span class="sobre-stat-lbl">Qualidade única</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUTOS -->
+<section class="produtos" id="produtos">
+  <div class="produtos-header">
+    <div>
+      <span class="section-tag">Nosso catálogo</span>
+      <h2 class="section-title reveal">O que criamos<br><em style="font-style:italic; color:var(--rosa-claro)">para você</em></h2>
+    </div>
+    <a href="#contato" class="produtos-ver-mais reveal">Solicitar personalizado →</a>
+  </div>
+
+  <div class="produtos-grid">
+
+    <div class="produto-card reveal">
+      <div class="produto-img">
+        <div class="produto-img-bg prod-1">🛍</div>
+        <div class="produto-overlay">
+          <a href="#contato" class="produto-overlay-btn">Solicitar</a>
+        </div>
+      </div>
+      <div class="produto-info">
+        <span class="produto-categoria">Embalagens</span>
+        <h3 class="produto-nome">Sacolas Personalizadas</h3>
+        <p class="produto-desc">Sacolas com a sua marca, do seu jeito. Arte exclusiva para cada ocasião.</p>
+      </div>
+    </div>
+
+    <div class="produto-card reveal reveal-delay-1">
+      <div class="produto-img">
+        <div class="produto-img-bg prod-2">🎁</div>
+        <div class="produto-overlay">
+          <a href="#contato" class="produto-overlay-btn">Solicitar</a>
+        </div>
+      </div>
+      <div class="produto-info">
+        <span class="produto-categoria">Presentes</span>
+        <h3 class="produto-nome">Caixas de Presente</h3>
+        <p class="produto-desc">Caixas personalizadas que tornam o momento da entrega ainda mais especial.</p>
+      </div>
+    </div>
+
+    <div class="produto-card reveal reveal-delay-2">
+      <div class="produto-img">
+        <div class="produto-img-bg prod-3">🏷</div>
+        <div class="produto-overlay">
+          <a href="#contato" class="produto-overlay-btn">Solicitar</a>
+        </div>
+      </div>
+      <div class="produto-info">
+        <span class="produto-categoria">Tags & Etiquetas</span>
+        <h3 class="produto-nome">Tags Personalizadas</h3>
+        <p class="produto-desc">Detalhes que fazem toda a diferença. Tags com identidade visual da sua marca.</p>
+      </div>
+    </div>
+
+    <div class="produto-card reveal reveal-delay-1">
+      <div class="produto-img">
+        <div class="produto-img-bg prod-4">🎀</div>
+        <div class="produto-overlay">
+          <a href="#contato" class="produto-overlay-btn">Solicitar</a>
+        </div>
+      </div>
+      <div class="produto-info">
+        <span class="produto-categoria">Festas</span>
+        <h3 class="produto-nome">Kits para Festas</h3>
+        <p class="produto-desc">Tudo personalizado para o seu evento ficar inesquecível.</p>
+      </div>
+    </div>
+
+    <div class="produto-card reveal reveal-delay-2">
+      <div class="produto-img">
+        <div class="produto-img-bg prod-5">✉</div>
+        <div class="produto-overlay">
+          <a href="#contato" class="produto-overlay-btn">Solicitar</a>
+        </div>
+      </div>
+      <div class="produto-info">
+        <span class="produto-categoria">Papelaria</span>
+        <h3 class="produto-nome">Cartões & Convites</h3>
+        <p class="produto-desc">Papelaria fina e personalizada para cada momento da sua vida.</p>
+      </div>
+    </div>
+
+    <div class="produto-card reveal reveal-delay-3">
+      <div class="produto-img">
+        <div class="produto-img-bg prod-6">✦</div>
+        <div class="produto-overlay">
+          <a href="#contato" class="produto-overlay-btn">Solicitar</a>
+        </div>
+      </div>
+      <div class="produto-info">
+        <span class="produto-categoria">Especial</span>
+        <h3 class="produto-nome">Sob Encomenda</h3>
+        <p class="produto-desc">Tem uma ideia especial? A gente cria exatamente o que você imaginou.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DIFERENCIAIS -->
+<section style="background: var(--creme); padding: 120px 60px;">
+  <div class="diferenciais" style="padding: 0;">
+    <div class="diferenciais-header reveal">
+      <span class="section-tag">Por que escolher a Um Mimo</span>
+      <h2 class="section-title">O que nos torna <em>únicos</em></h2>
+    </div>
+    <div class="diferenciais-grid">
+      <div class="diferencial reveal">
+        <span class="dif-num">01</span>
+        <span class="dif-icon">✦</span>
+        <h3 class="dif-titulo">100% Personalizado</h3>
+        <p class="dif-texto">Cada peça é criada exclusivamente para você. Nada de templates genéricos — sua ideia vira realidade.</p>
+      </div>
+      <div class="diferencial reveal reveal-delay-2">
+        <span class="dif-num">02</span>
+        <span class="dif-icon">❤</span>
+        <h3 class="dif-titulo">Feito com carinho</h3>
+        <p class="dif-texto">Cada detalhe é pensado com amor e atenção. A qualidade que você merece em cada produto.</p>
+      </div>
+      <div class="diferencial reveal reveal-delay-4">
+        <span class="dif-num">03</span>
+        <span class="dif-icon">🌿</span>
+        <h3 class="dif-titulo">Atendimento especial</h3>
+        <p class="dif-texto">Do início ao fim, você é atendido com exclusividade. Sua satisfação é o nosso maior mimo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="contato" id="contato">
+  <div class="contato-inner">
+    <span class="section-tag reveal">Fale com a gente</span>
+    <h2 class="section-title reveal">Vamos criar algo <em>especial</em> juntos?</h2>
+    <p class="contato-text reveal reveal-delay-1">
+      Entre em contato pelo WhatsApp e conta pra gente o que você imagina. 
+      A gente transforma sua ideia em um mimo inesquecível.
+    </p>
+    <a href="https://wa.me/5500000000000" class="whatsapp-btn reveal reveal-delay-2" target="_blank">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      <span>Chamar no WhatsApp</span>
+    </a>
+    <div class="contato-info reveal reveal-delay-3">
+      <div class="contato-item">
+        <span class="contato-item-label">WhatsApp</span>
+        <span class="contato-item-valor">(00) 00000-0000</span>
+      </div>
+      <div class="contato-item">
+        <span class="contato-item-label">Instagram</span>
+        <span class="contato-item-valor">@ummimopersonalizados</span>
+      </div>
+      <div class="contato-item">
+        <span class="contato-item-label">Atendimento</span>
+        <span class="contato-item-valor">Seg – Sáb</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    MIMO
+    <span>Um Mimo Personalizados</span>
+  </div>
+  <p class="footer-copy">© 2025 Um Mimo — Todos os direitos reservados</p>
+  <div class="footer-paleta">
+    <div class="footer-cor" style="background:#556b48;"></div>
+    <div class="footer-cor" style="background:#d4a59a;"></div>
+    <div class="footer-cor" style="background:#f2e8dc;"></div>
+    <div class="footer-cor" style="background:#4a4a4a;"></div>
+  </div>
+</footer>
+
+<script>
+  // Cursor customizado
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      ring.style.width = '60px'; ring.style.height = '60px';
+      ring.style.borderColor = '#556b48';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.width = '36px'; ring.style.height = '36px';
+      ring.style.borderColor = '#d4a59a';
+    });
+  });
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Hero pattern M
+  const pattern = document.getElementById('heroPattern');
+  for (let i = 0; i < 60; i++) {
+    const span = document.createElement('span');
+    span.textContent = 'M';
+    pattern.appendChild(span);
+  }
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
